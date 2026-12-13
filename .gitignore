@@ -53,3 +53,7 @@ results/**/raw/
 nohup.out
 *.tmp
 main.py
+
+# Logs of the revision run are committed (run evidence)
+!results/revision/**/*.log
+!results/revision_rehearsal/**/*.log

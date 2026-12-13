@@ -41,6 +41,17 @@ def build_prompt(question: str, shots: Iterable[Mapping[str, str]] = ()) -> str:
     return SHOT_SEP.join(parts)
 
 
+def build_chat_prompt(tokenizer, question: str) -> str:
+    """Chat-template prompt (revision analysis only; eval_gsm8k.py --chat-template, 0-shot).
+
+    A single user turn holding the bare question; no system message is passed, so whatever the
+    tokenizer's template does by default applies. The pre-registered plain format (build_prompt) is
+    not involved.
+    """
+    return tokenizer.apply_chat_template([{"role": "user", "content": question}],
+                                         add_generation_prompt=True, tokenize=False)
+
+
 def truncate_at_stop(text: str, stops: Sequence[str]) -> str:
     """Truncates the text at the first stop sequence (the sequence is removed)."""
     cut = len(text)

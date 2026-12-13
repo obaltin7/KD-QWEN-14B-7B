@@ -92,6 +92,8 @@ train:
     S1: {ce: true, kd: false, hidden: false}
     S2: {ce: true, kd: true,  hidden: false}   # (1-α)·CE + α·τ²·KL(p_T^τ || p_S^τ)
     S3: {ce: true, kd: true,  hidden: true}    # S2 + β·(1/4)·Σ MSE(LN(W·h_S), LN(h_T))
+    # Revision control (NOT pre-registered, docs/decisions.md "Revizyon analizleri"): 0.5·CE, no distillation.
+    S1h: {ce: true, kd: false, hidden: false, ce_weight: 0.5}
   kd:
     tau: 2.0
     alpha: 0.5
@@ -139,3 +141,16 @@ general:
     window: 2048
     stride: 512
     batch_size: 4         # windows are long (2048); smaller than the general batch size
+
+# ---------------------------------------------------------------------------
+# Revision analyses (NOT pre-registered, exploratory; docs/decisions.md "Revizyon analizleri").
+# Nothing above reads this section; the pre-registered runs are unaffected.
+# ---------------------------------------------------------------------------
+revision:
+  out_dir: results/revision
+  gsm_symbolic:
+    path: apple/GSM-Symbolic     # verified 2026-12-13: configs main / p1 / p2, split test
+    name: main                   # 5000 questions = 100 templates x 50 instances
+    split: test
+  entropy:
+    gsm8k_batch_size: 16         # halved automatically on OOM

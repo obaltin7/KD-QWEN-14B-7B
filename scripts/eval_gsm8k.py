@@ -25,7 +25,7 @@ from kdq.answer import extract_gold  # noqa: E402
 from kdq.config import load_config, repo_path  # noqa: E402
 from kdq.data import load_gsm8k, load_split, save_json  # noqa: E402
 from kdq.evaluation import write_jsonl, write_scored  # noqa: E402
-from kdq.prompts import build_prompt, truncate_at_stop  # noqa: E402
+from kdq.prompts import build_chat_prompt, build_prompt, truncate_at_stop  # noqa: E402
 from kdq.utils import adapter_tag, run_metadata, set_seed  # noqa: E402
 
 
@@ -37,6 +37,8 @@ def default_out(cfg, a, split: str) -> Path:
         name += f"_{adapter_tag(a.adapter)}"
     if split != cfg["eval"]["split"]:
         name += f"_{split}"
+    if a.chat_template:
+        name += "_chat"
     return repo_path(cfg["eval"]["out_dir"]) / name
 
 
@@ -155,7 +157,13 @@ def main() -> int:
     ap.add_argument("--split", default=None, help="default: config eval.split (test)")
     ap.add_argument("--out", default=None, help="output prefix (.jsonl / .summary.json are appended)")
     ap.add_argument("--config", default=None)
+    ap.add_argument("--chat-template", action="store_true",
+                    help="revision analysis: build the prompt with the tokenizer's chat template (0-shot only)")
+    ap.add_argument("--flex-v2", action="store_true",
+                    help="revision analysis: also store the flexible_v2 extraction next to the pre-registered rules")
     a = ap.parse_args()
+    if a.chat_template and a.shots:
+        sys.exit("[ERROR] --chat-template is defined for 0-shot only")
 
     cfg = load_config(a.config)
     e = cfg["eval"]
@@ -179,7 +187,13 @@ def main() -> int:
             sys.exit(f"[ERROR] --shots {a.shots} > fewshot_k {k}")
         idx = load_split(repo_path(cfg["paths"]["splits_dir"]), f"fewshot_{k}shot")[: a.shots]
         shots = [ds["train"][i] for i in idx]
-    prompts = [build_prompt(r["question"], shots) for r in rows]
+    if a.chat_template:
+        from transformers import AutoTokenizer
+
+        chat_tok = AutoTokenizer.from_pretrained(repo)
+        prompts = [build_chat_prompt(chat_tok, r["question"]) for r in rows]
+    else:
+        prompts = [build_prompt(r["question"], shots) for r in rows]
     golds = [extract_gold(r["answer"]) for r in rows]
 
     stop_ids = stop_token_ids(repo, e["stop_tokens"])
@@ -199,7 +213,7 @@ def main() -> int:
         "tokens_per_s": round(total_tok / gen_s, 1) if gen_s > 0 else None,
         "decoding": {"greedy": True, "max_new_tokens": e["max_new_tokens"],
                      "stop_sequences": e["stop_sequences"], "stop_token_ids": stop_ids,
-                     "repetition_penalty": 1.0, "chat_template": False},
+                     "repetition_penalty": 1.0, "chat_template": bool(a.chat_template)},
         "example_prompt": prompts[0] if prompts else None,
         "records": out.name + ".jsonl",
         "raw_records": out.name + ".raw.jsonl",
@@ -213,7 +227,9 @@ def main() -> int:
     print(f"[eval] raw generations written: {out.name}.raw.jsonl", flush=True)
 
     # 2) Scoring (answer extraction v2: strict + flexible); per-question errors are caught.
-    s = write_scored(out, raw, base)
+    s = write_scored(out, raw, base, flex_v2=True) if a.flex_v2 else write_scored(out, raw, base)
+    if a.flex_v2:
+        print(f"[eval] flexible_v2 (exploratory) {s['accuracy_flexible_v2']:.4f} {fmt_ci(s['ci95_flexible_v2'])}")
     print(f"[eval] flexible {s['accuracy_flexible']:.4f} {fmt_ci(s['ci95_flexible'])} | "
           f"strict {s['accuracy_strict']:.4f} {fmt_ci(s['ci95_strict'])} | n={s['n']} | "
           f"format error {s['format_error_rate']:.3f} | no answer {s['no_answer_rate']:.3f} | "

@@ -161,3 +161,84 @@ def is_correct(pred: str | None, gold: str) -> bool:
         return abs(Decimal(pred) - Decimal(gold)) <= _TOL
     except (InvalidOperation, ValueError):
         return False
+
+
+# ---------------------------------------------------------------------------
+# Flexible rule, revision variant ("flexible_v2"). NOT pre-registered; exploratory, added for the
+# revision (docs/decisions.md, "Revizyon analizleri"). The pre-registered extract_flexible above is
+# unchanged; both results are stored side by side in the revision outputs.
+#
+# Differences from extract_flexible:
+#   - truncation additionally cuts at new-question markers INSIDE a line ("... \boxed{24} Question: ..."):
+#     "Question:" / "Problem:" (capitalised, followed by a colon) and "[Question]" / "[Problem]"
+#     (any case). Lower-case "question:" inside a sentence is ordinary prose and is not a marker.
+#     A marker with nothing but whitespace before it is ignored (it would leave an empty answer).
+#   - cascade: "#### number" -> "answer is number" (first) -> last \boxed{...} -> last "Answer: number"
+#     -> last number.
+# ---------------------------------------------------------------------------
+
+_INLINE_Q_RE = re.compile(
+    r"\[[ \t]*(?i:question|problem)[ \t]*\d*[ \t]*\]|(?<![A-Za-z])(?:Question|QUESTION|Problem|PROBLEM)[ \t]*\d*[ \t]*:"
+)
+_BOXED_RE = re.compile(r"\\boxed\s*\{")
+_ANSWER_COLON_RE = re.compile(r"answer\s*:[\s*_]*", re.IGNORECASE)
+_LATEX_SPACING_RE = re.compile(r"\\[!,;: ]")
+
+
+def truncate_generation_v2(text: str) -> tuple[str, int | None]:
+    """truncate_generation plus a cut at the first in-line new-question marker."""
+    cut = len(text)
+    for m in _INLINE_Q_RE.finditer(text):
+        if text[: m.start()].strip():
+            cut = m.start()
+            break
+    m = _NEW_Q_RE.search(text)
+    if m:
+        cut = min(cut, m.start() - 1)
+    h = text.find("####")
+    if h != -1 and h < cut:
+        eol = text.find("\n", h)
+        if eol != -1:
+            cut = min(cut, eol)
+    return text[:cut], (cut if cut < len(text) else None)
+
+
+def _boxed_contents(text: str) -> list[str]:
+    r"""Contents of every \boxed{...} (balanced braces); an unclosed box runs to the end of the text."""
+    out = []
+    for m in _BOXED_RE.finditer(text):
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        out.append(text[m.end(): i - 1 if depth == 0 else i])
+    return out
+
+
+def extract_flexible_v2(text: str | None) -> tuple[str | None, int | None]:
+    """Revision variant of extract_flexible (see the block comment above).
+
+    As in extract_flexible, the step that finds a number token decides: if that token is invalid the
+    result is None and later steps are not tried. A step without any number token falls through.
+    Returns: (prediction | None, cut position | None).
+    """
+    if not text:
+        return None, None
+    cut_text, cut_at = truncate_generation_v2(text)
+    m = _strict_match(cut_text)
+    if m:
+        return _parse(m), cut_at
+    for a in _ANSWER_IS_RE.finditer(cut_text):
+        m = _NUM_RE.match(cut_text, a.end())
+        if m:
+            return _parse(m), cut_at
+    for content in reversed(_boxed_contents(cut_text)):
+        m = _NUM_RE.search(_LATEX_SPACING_RE.sub("", content))   # "1{,}200" is not handled; "1\,200" is
+        if m:
+            return _parse(m), cut_at
+    for a in reversed(list(_ANSWER_COLON_RE.finditer(cut_text))):
+        m = _NUM_RE.match(cut_text, a.end())
+        if m:
+            return _parse(m), cut_at
+    nums = _numbers(cut_text)
+    return (nums[-1] if nums else None), cut_at

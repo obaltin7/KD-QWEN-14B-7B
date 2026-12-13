@@ -75,6 +75,84 @@ written to `$WORKSPACE/runs/` (not tracked); logs and summaries to `results/trai
 `check_models.py` exit codes: 0 = critical checks passed, 1 = mismatch, 2 = missing from cache. eos/pad
 differences are warnings by default and errors with `--strict`.
 
+## Revizyon koşusu
+
+Hakem değerlendirmelerine yanıt olarak yapılan ek deneyler **ön kayıt dışıdır (keşifsel)**; plan ve her
+deneyin hangi hakem isteğine karşılık geldiği [`docs/decisions.md`](docs/decisions.md) içindeki "Revizyon
+analizleri" bölümündedir. Çıktılar `results/revision/` altına yazılır ve `results-revision` dalına push
+edilir; ön kayıtlı sonuç klasörleri değişmez. Donanım: 1× A100-SXM4-80GB, `/workspace` ağ diski (en az
+120 GB boş).
+
+**0. Pod açılmadan, kendi bilgisayarınızda** (anahtar ekranda görünmez, hiçbir yere yazılmaz):
+
+```bash
+python scripts/test_stop_key.py
+```
+
+`OKUMA: GEÇTİ` ve `DURDURMA İSTEĞİ: GEÇTİ` satırlarını görmeden pod açmayın. Uçtan uca kuru deneme (sahte
+modeller, sahte RunPod API'si, yerel sahte uzak depo): `bash tests/dryrun/run_dryrun.sh`.
+
+**1. Pod ortam değişkenleri** (RunPod → pod/şablon ayarları; değerleri hiçbir dosyaya yazmayın):
+`GH_PAT` (depoya yazma yetkili GitHub belirteci) ve `POD_STOP_KEY` (RunPod API anahtarı; RunPod `RUNPOD_`
+önekli kullanıcı değişkenlerine izin vermez). `RUNPOD_POD_ID` pod tarafından kendiliğinden tanımlanır.
+Betikler, kabukta görünmeyen değişkenleri pod'un ana sürecinden (PID 1) okur.
+
+**2. Pod'da sırasıyla** (her biri tek satır):
+
+```bash
+cd /workspace && git -c credential.helper= -c credential.helper='!f() { test "$1" = get && echo "username=x-access-token" && echo "password=${GH_PAT:-$(tr "\\0" "\\n" < /proc/1/environ | sed -n "s/^GH_PAT=//p")}"; }; f' clone https://github.com/obaltin7/KD-QWEN-14B-7B.git > /workspace/clone.log 2>&1
+cd /workspace/KD-QWEN-14B-7B && nohup bash scripts/setup_pod.sh > /workspace/setup_pod.log 2>&1 &
+cd /workspace/KD-QWEN-14B-7B && nohup bash scripts/night_revision.sh > /workspace/revision_night.log 2>&1 &
+```
+
+İkinci satır bitmeden (`tail -f /workspace/setup_pod.log` → `[setup] done`) üçüncüyü vermeyin. Üçüncü satırdan
+sonra hiçbir komut gerekmez: bekçi → preflight → prova → kapı → `rev-v1.0` etiketi → ana koşu (A → B → C) →
+rapor → push → doğrulama → pod durdurma. Belirteç URL'ye ya da diske yazılmaz; clone ve push'lar `GH_PAT`
+değişkenini git `credential.helper` üzerinden okur.
+
+Seçenekler (üçüncü satırın başına eklenir): `RUN_S3=1` (D aşaması: S3), `MAX_HOURS=13` (bekçi sınırı; tüm
+gece), `NO_STOP=1` (pod durdurulmaz), `SKIP_REHEARSAL=1` (yeniden başlatmada prova atlanır). Örnek:
+
+```bash
+cd /workspace/KD-QWEN-14B-7B && RUN_S3=1 MAX_HOURS=13 nohup bash scripts/night_revision.sh > /workspace/revision_night.log 2>&1 &
+```
+
+Yalnızca denetimler ya da yalnızca prova (pod durdurulmaz):
+
+```bash
+cd /workspace/KD-QWEN-14B-7B && nohup bash scripts/run_revision.sh --preflight-only > /workspace/preflight.log 2>&1 &
+cd /workspace/KD-QWEN-14B-7B && REHEARSAL=1 nohup bash scripts/run_revision.sh > /workspace/rehearsal.log 2>&1 &
+```
+
+**3. İzleme:**
+
+```bash
+tail -f /workspace/revision_night.log
+grep -hE "KAPI|Aşama|Bekçi|Kapanış|Preflight|Prova|Ana koşu|push" /workspace/KD-QWEN-14B-7B/results/revision/night_revision.log /workspace/KD-QWEN-14B-7B/results/revision/run_revision.log
+grep -hE "ERROR|TIMEOUT|SKIP" /workspace/KD-QWEN-14B-7B/results/revision/run_revision.log
+tail -n 5 /workspace/KD-QWEN-14B-7B/results/revision/steps.jsonl
+tail -n 20 /workspace/revision_watchdog.out
+nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv
+git fetch origin results-revision && git log --oneline -n 10 origin/results-revision    # kendi bilgisayarınızdan
+```
+
+**Etiket.** `night_revision.sh`, kapılar geçince koşulan kod commit'ine `rev-v1.0` etiketini atar, push eder ve
+`git ls-remote` ile doğrular; doğrulanamazsa ana koşu başlamaz. Etiketi elle atmak isterseniz koşudan önce,
+pod'a clone edilecek commit üzerinde: `git tag -a rev-v1.0 -m "Revision analyses plan" && git push origin rev-v1.0`.
+Uzaktaki etiket koşulan commit'ten farklı bir commit'i gösteriyorsa preflight kalır.
+
+**Davranış özeti.** Her adımın çıktısı varsa adım atlanır; hata veren adım loglanır ve sıradaki adıma geçilir.
+Her aşamanın sonunda commit + push yapılır. Preflight ya da prova kalırsa ana koşu başlamaz; loglar ve neden
+(`results/revision/revision_report.md`, `gates.json`) push edilir ve pod durdurulur. `MAX_HOURS` dolarsa ya da
+ana betik çökerse bekçi çalışan işi durdurur, o ana kadarki sonuçları push eder ve pod'u durdurur. Pod yalnızca
+`scripts/stop_pod.py` ile (RunPod HTTP API) durdurulur. Bağdaştırıcılar ve kontrol noktaları `/workspace/runs`
+altında kalır ve commit edilmez. Tahmini süre: prova ≈ 1–1,5 saat, A ≈ 0,6 saat, B ≈ 3,7 saat, C ≈ 2,3 saat,
+D ≈ 2 saat (özgün koşuların süreleri üzerinden).
+
+Yeni betikler: `scripts/night_revision.sh`, `run_revision.sh`, `revision_lib.sh`, `preflight.py`, `stop_pod.py`,
+`test_stop_key.py`, `eval_entropy.py`, `eval_gsm_symbolic.py`, `compare_eval_runs.py`, `rescore_v2.py`,
+`revision_report.py`.
+
 ## Analysis (local, CPU)
 
 ```bash

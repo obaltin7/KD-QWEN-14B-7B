@@ -31,7 +31,10 @@ from kdq.utils import lr_tag, set_seed, write_run_metadata  # noqa: E402
 
 def loss_spec(tcfg: dict, cfg_name: str) -> LossSpec:
     c = tcfg["configs"][cfg_name]
-    return LossSpec(kd=bool(c["kd"]), hidden=bool(c["hidden"]), tau=float(tcfg["kd"]["tau"]),
+    ce_weight = float(c.get("ce_weight", 1.0))
+    if ce_weight != 1.0 and (c["kd"] or c["hidden"]):
+        sys.exit(f"[ERROR] {cfg_name}: ce_weight applies to CE-only configurations (with kd the CE weight is 1 - alpha)")
+    return LossSpec(ce_weight=ce_weight, kd=bool(c["kd"]), hidden=bool(c["hidden"]), tau=float(tcfg["kd"]["tau"]),
                     alpha=float(tcfg["kd"]["alpha"]), beta=float(tcfg["hidden"]["beta"]),
                     vocab_cut=int(tcfg["kd"]["vocab_cut"]), pairs=[list(p) for p in tcfg["hidden"]["pairs"]])
 
@@ -71,7 +74,7 @@ def load_models(cfg: dict, tcfg: dict, spec: LossSpec):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="S1/S2/S3 LoRA distillation training")
-    ap.add_argument("--cfg", required=True, choices=["S1", "S2", "S3"])
+    ap.add_argument("--cfg", required=True, choices=["S1", "S2", "S3", "S1h"])
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--lr", type=float, default=None, help="if omitted, configs/base.yaml train.lr (frozen)")
     ap.add_argument("--epochs", type=int, default=None)
@@ -81,6 +84,9 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="run directory (default <runs_dir>/<name>)")
     ap.add_argument("--results-dir", default=None, help="copy of the small outputs (default <results_dir>/<name>)")
     ap.add_argument("--config", default=None)
+    ap.add_argument("--name-suffix", default="", help="appended to the run name (revision runs: _rev)")
+    ap.add_argument("--limit-train", type=int, default=None,
+                    help="rehearsal only: use the first N training examples (shortens the epoch)")
     a = ap.parse_args()
 
     cfg = load_config(a.config)
@@ -89,7 +95,7 @@ def main() -> int:
         sys.exit("[ERROR] Learning rate is not frozen: pass --lr or set configs/base.yaml train.lr after the pilot.")
     lr = float(a.lr if a.lr is not None else tcfg["lr"])
     epochs = int(a.epochs or tcfg["epochs"])
-    name = f"{a.cfg}_seed{a.seed}" + (f"_lr{lr_tag(lr)}" if a.lr is not None else "")
+    name = f"{a.cfg}_seed{a.seed}" + (f"_lr{lr_tag(lr)}" if a.lr is not None else "") + a.name_suffix
     out_dir = Path(a.out) if a.out else Path(tcfg["runs_dir"]) / name
     res_dir = Path(a.results_dir) if a.results_dir else repo_path(tcfg["results_dir"]) / name
     if (out_dir / "summary.json").exists() and not a.resume:
@@ -104,6 +110,8 @@ def main() -> int:
 
     ds = load_gsm8k(cfg)["train"]
     rows = [ds[i] for i in load_split(repo_path(cfg["paths"]["splits_dir"]), "train_rest")]
+    if a.limit_train:
+        rows = rows[: a.limit_train]
     examples, data_stats = build_examples(rows, tok, int(tcfg["max_seq_len"]), eos_id)
     print(f"[train] {name}: n={data_stats['n']} max_len={data_stats['max_len_tokens']} "
           f"mean={data_stats['mean_len_tokens']:.0f} truncated={data_stats['n_truncated']} "

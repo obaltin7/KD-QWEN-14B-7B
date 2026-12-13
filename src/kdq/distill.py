@@ -183,6 +183,7 @@ class LossSpec:
     beta: float
     vocab_cut: int
     pairs: list
+    ce_weight: float = 1.0   # CE-only configurations (S1h = 0.5); with kd the CE weight is (1 - alpha)
 
 
 def micro_losses(student, teacher, batch, spec: LossSpec, projector: HiddenProjector | None) -> dict:
@@ -211,6 +212,8 @@ def combine_losses(m: Mapping[str, Any], spec: LossSpec, n_pred_total: int, n_an
         loss = ((1 - spec.alpha) * m["ce_sum"] + spec.alpha * m["kl_sum"]) / n_pred_total
     else:
         loss = m["ce_sum"] / n_pred_total
+        if spec.ce_weight != 1.0:   # S1h (revision control); S1 takes the unchanged path above
+            loss = spec.ce_weight * loss
     if spec.hidden:
         loss = loss + spec.beta * m["feat_sum"] / max(1, n_ans_total)
     return loss

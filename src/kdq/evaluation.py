@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
-from .answer import extract_flexible, extract_strict, is_correct
+from .answer import extract_flexible, extract_flexible_v2, extract_strict, is_correct
 from .stats import mcnemar_exact, wilson_ci
 
 STATUS_RANK = {"insufficient": 0, "borderline": 1, "sufficient": 2}
@@ -53,9 +53,24 @@ def score_safe(text: str, gold: str) -> dict:
         }
 
 
-def score_records(raw: Iterable[Mapping]) -> list[dict]:
-    """Scores raw records ({idx, gold, generation, ...}) with v2; other fields are preserved."""
-    return [{**r, **score_safe(r["generation"], r["gold"])} for r in raw]
+def score_flexible_v2(text: str, gold: str) -> dict:
+    """Revision variant of the flexible rule (exploratory, not pre-registered); never raises."""
+    try:
+        pred, cut_at = extract_flexible_v2(text)
+        return {"pred_flexible_v2": pred, "correct_flexible_v2": is_correct(pred, gold), "truncated_at_v2": cut_at}
+    except Exception:  # an error on a single question must not abort the run
+        return {"pred_flexible_v2": None, "correct_flexible_v2": False, "truncated_at_v2": None}
+
+
+def score_records(raw: Iterable[Mapping], flex_v2: bool = False) -> list[dict]:
+    """Scores raw records ({idx, gold, generation, ...}) with v2; other fields are preserved.
+
+    flex_v2=True (revision runs only) appends the flexible_v2 fields; the default output is unchanged.
+    """
+    if not flex_v2:
+        return [{**r, **score_safe(r["generation"], r["gold"])} for r in raw]
+    return [{**r, **score_safe(r["generation"], r["gold"]), **score_flexible_v2(r["generation"], r["gold"])}
+            for r in raw]
 
 
 def write_jsonl(records: Iterable[Mapping], path: Path) -> None:
@@ -68,11 +83,11 @@ def write_jsonl(records: Iterable[Mapping], path: Path) -> None:
     os.replace(tmp, path)
 
 
-def write_scored(prefix: Path, raw: Iterable[Mapping], base_summary: Mapping) -> dict:
+def write_scored(prefix: Path, raw: Iterable[Mapping], base_summary: Mapping, flex_v2: bool = False) -> dict:
     """Scores; writes <prefix>.jsonl and (last) <prefix>.summary.json; returns the summary."""
-    records = score_records(raw)
+    records = score_records(raw, flex_v2=flex_v2)
     write_jsonl(records, prefix.with_name(prefix.name + ".jsonl"))
-    summary = {**base_summary, **summarize(records),
+    summary = {**base_summary, **summarize(records), **(summarize_flexible_v2(records) if flex_v2 else {}),
                "scored_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     path = prefix.with_name(prefix.name + ".summary.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -107,6 +122,47 @@ def summarize(records: Sequence[Mapping]) -> dict:
         "mean_gen_tokens": sum(toks) / len(toks) if toks else None,
     })
     return out
+
+
+def summarize_flexible_v2(records: Sequence[Mapping]) -> dict:
+    """Accuracy under the revision variant of the flexible rule (only for records that carry it)."""
+    n = len(records)
+    k = sum(bool(r.get("correct_flexible_v2")) for r in records)
+    return {"n_correct_flexible_v2": k, "accuracy_flexible_v2": k / n if n else 0.0,
+            "ci95_flexible_v2": list(wilson_ci(k, n)),
+            "no_answer_rate_flexible_v2": sum(r.get("pred_flexible_v2") is None for r in records) / n if n else 0.0,
+            "n_flexible_v2_differs": sum(r.get("pred_flexible_v2") != r.get("pred_flexible") for r in records)}
+
+
+def compare_runs(a: Iterable[Mapping], b: Iterable[Mapping]) -> dict:
+    """Agreement between two eval_gsm8k record lists, paired on idx (a − b for accuracy differences).
+
+    Per scoring mode (strict, flexible and, if both runs carry it, flexible_v2): accuracy of each run on
+    the common questions, their difference in points, agreement of the correct/incorrect decisions and
+    of the extracted predictions. text_exact_match compares the generations character by character.
+    """
+    da, db = {r["idx"]: r for r in a}, {r["idx"]: r for r in b}
+    idx = sorted(da.keys() & db.keys())
+    n = len(idx)
+    rep: dict = {"n_a": len(da), "n_b": len(db), "n_paired": n}
+    if not n:
+        return rep
+    modes = list(MODES)
+    if all("correct_flexible_v2" in da[i] and "correct_flexible_v2" in db[i] for i in idx):
+        modes.append("flexible_v2")
+    for mode in modes:
+        ka = sum(bool(da[i][f"correct_{mode}"]) for i in idx)
+        kb = sum(bool(db[i][f"correct_{mode}"]) for i in idx)
+        rep[mode] = {
+            "accuracy_a": ka / n, "accuracy_b": kb / n, "accuracy_diff_points": 100 * (ka - kb) / n,
+            "correct_agreement": sum(bool(da[i][f"correct_{mode}"]) == bool(db[i][f"correct_{mode}"]) for i in idx) / n,
+            "pred_agreement": sum(da[i][f"pred_{mode}"] == db[i][f"pred_{mode}"] for i in idx) / n,
+            "only_a_correct": sum(bool(da[i][f"correct_{mode}"]) and not db[i][f"correct_{mode}"] for i in idx),
+            "only_b_correct": sum(bool(db[i][f"correct_{mode}"]) and not da[i][f"correct_{mode}"] for i in idx),
+        }
+    rep["text_exact_match"] = sum(da[i]["generation"] == db[i]["generation"] for i in idx) / n
+    rep["n_text_differs"] = sum(da[i]["generation"] != db[i]["generation"] for i in idx)
+    return rep
 
 
 def crosscheck_report(v: Mapping[int, Mapping], h: Mapping[int, Mapping]) -> dict:

@@ -255,3 +255,77 @@ Single entry point `scripts/analyze.py` (statistical core `src/kdq/analysis.py`)
   and uses `adapter_tag`, as described under "Output names"; names for the test split without an adapter are
   unchanged (`{model}_{shots}shot_{engine}`). The main runs and the pilot always pass `--out`, so no reported
   result is affected.
+
+## Revizyon analizleri (ön kayıt dışı, keşifsel) (2026-12-13)
+
+Bu bölümdeki deneylerin tamamı **ön kayıt dışıdır** (prereg-v1.0 kapsamında değildir) ve hakem
+değerlendirmelerine yanıt olarak, sonuçlar görüldükten sonra tasarlanmıştır; makalede keşifsel analiz
+olarak raporlanır. Ön kayıtlı hipotez kararları (H1–H3) bu analizlerle değiştirilmez. Plan, koşudan
+önce bu commit ile dondurulur ve `rev-v1.0` etiketiyle işaretlenir. Tüm çıktılar `results/revision/`
+altına yazılır; `results/day1`, `results/train`, `results/general` ve `results/analysis` değiştirilmez.
+Özgün bağdaştırıcılar ve dönem sonu kontrol noktaları silinmiş olduğundan, bağdaştırıcı gerektiren
+ölçümler için S1 ve S2 dondurulmuş ayarlarla yeniden eğitilir (adlarına `_rev` eklenir).
+
+Hakem maddeleri `H1-n` (birinci hakem) ve `H2-n` (ikinci hakem) olarak, hakemlere verilen yanıt
+metnindeki numaralarla gösterilmiştir.
+
+| Aşama | Deney | Hakem isteği |
+|---|---|---|
+| A1 | S0, doğrulama kümesi (300 soru), 0-shot | H2-4 (S1'in doğrulama doğruluğunun eğitimsiz öğrenciyle karşılaştırılabilmesi) |
+| A2 | S0 ve T, test, 0-shot, sohbet şablonlu istem | H2-8 (sohbet şablonlu sonuçlar) |
+| A3 | S0, test, 0-shot, aynı motorla iki tekrar; özgün çıktı ve birbirleriyle uyuşma | H2-9 (tekrarlanan değerlendirmede kararların değişme oranı) |
+| A4 | S0 ve T için çıktı entropisi (WikiText-2 ve GSM8K test) | H1-7, H2-1 ("entropi kayması" varsayımının ölçülmesi) |
+| A5 | S0 ve T, GSM-Symbolic (main) | H2-7 (kirlenme); H1-4'te anılan veri kümesi |
+| B | S1 ve S2, tohum 42 ve 1234, dondurulmuş ayarlarla yeniden eğitim; test 0-shot ve 4-shot; birinci dönem kontrol noktası test 0-shot; entropi; GSM-Symbolic; genel ölçütler; S2-42 için tekrar değerlendirme | H2-4 (birinci dönem sonu), H1-7 / H2-1 (entropi), H2-7 (GSM-Symbolic), H2-9 (tekrar); yeni koşuların özgün koşularla farkı ayrıca raporlanır |
+| C | S1h = 0,5·CE (damıtma yok), tohum 42 ve 1234; test 0-shot, 4-shot, genel ölçütler | H1-2, H2-2 (0,5·L_CE kontrolü); H1-1, H1-3 |
+| C | S1, lr = 5e-5, tohum 42 ve 1234; aynı ölçümler | H1-2 / H2-2'yi tamamlayıcı kontrol (yazar kararı): AdamW'de kaybı 0,5 ile çarpmak güncelleme büyüklüğünü neredeyse değiştirmediğinden (fark yalnızca gradyan kırpma ve ε üzerinden oluşur), "yarı ağırlıklı etiket denetimi"nin adım büyüklüğü karşılığı ayrıca ölçülür |
+| D (isteğe bağlı, `RUN_S3=1`) | S3, iki tohum, B ile aynı ölçümler | B ile aynı maddeler; süre kalırsa |
+| — | Esnek kuralın revizyon sürümü (`flexible_v2`); eski 0-shot çıktılarının yeniden puanlanması | H1-8, H2-3 (cevap çıkarma kuralına duyarlılık) |
+
+### Uygulama ayrıntıları ve varsayımlar
+
+- **Ön kayıtlı kod yolu:** yeni özellikler yalnızca yeni bayraklarla açılır (`eval_gsm8k.py --chat-template`,
+  `--flex-v2`; `train.py --cfg S1h`, `--name-suffix`, `--limit-train`). Bayraklar kapalıyken istem, üretim
+  ayarları, puanlama ve çıktı alanları değişmez; S1/S2/S3 kaybı bit düzeyinde aynıdır (testle doğrulanır).
+  `run_meta.json` içindeki `loss_spec` kaydına `ce_weight` alanı eklenmiştir (S1/S2/S3 için 1.0).
+- **S1h:** `configs/base.yaml` → `train.configs.S1h = {ce, ce_weight: 0.5}`; kayıp 0,5·CE. Diğer her şey S1 ile
+  aynıdır. S2/S3'te CE ağırlığı (1 − α) olarak kalır; `ce_weight` damıtmalı yapılandırmalarda reddedilir.
+- **Sohbet şablonu (A2):** `tokenizer.apply_chat_template([{"role": "user", "content": soru}],
+  add_generation_prompt=True, tokenize=False)`; sistem mesajı verilmez (Qwen şablonunun varsayılanı geçerlidir;
+  üretilen istem örneği `summary.json` → `example_prompt` alanındadır). Kullanıcı mesajı yalın sorudur
+  ("Question:/Answer:" kalıbı yoktur). Durdurma dizileri, durdurma belirteçleri ve çözümleme ayarları aynıdır.
+  Yalnızca 0-shot için tanımlıdır.
+- **Cevap çıkarma `flexible_v2`:** ön kayıtlı `extract_flexible` değiştirilmemiştir. `extract_flexible_v2`
+  ek olarak satır içindeki `Question:` / `Problem:` (baş harfi büyük ve iki nokta ile) ve `[Question]` /
+  `[Problem]` işaretlerinde keser; cümle içindeki küçük harfli "question:" bir işaret sayılmaz; öncesinde
+  yalnızca boşluk bulunan işaret yok sayılır. Sıra: `####` → ilk "answer is" → son `\boxed{}` (içindeki ilk
+  sayı) → son "Answer:" → son sayı. Kesirler desteklenmez (ön kayıtlı kuraldaki varsayımla aynı). Yeni tüm
+  GSM8K ve GSM-Symbolic çıktılarında iki kuralın sonucu yan yana saklanır (`pred_flexible`,
+  `pred_flexible_v2`). `scripts/rescore_v2.py` eski 0-shot çıktılarını değiştirmeden yeniden puanlar
+  (`results/revision/rescore_v2.json`). Not: `scripts/rescore.py` ve belgelerdeki "answer extraction v2"
+  ifadesi ön kayıtlı strict + flexible kuralını anlatır; `flexible_v2` ondan ayrı, keşifsel bir kuraldır.
+- **Entropi (A4, B):** HF Transformers, bf16 ileri geçiş, sohbet şablonu yok; entropi ve NLL fp32'de, τ = 1.
+  Entropi gerçek sözcük dağarcığı üzerinde (ilk V′ = 151 665 logit) hesaplanır. WikiText-2'de pencereler ve
+  puanlanan belirteçler `eval_general.py` ile aynıdır (2048 / 512); perplexity `results/general` ile aynı
+  yöntemle, modelin tam çıktı sözcük dağarcığı (152 064) üzerinden hesaplanır (`ppl`), kırpılmış destek
+  üzerindeki değer ayrıca verilir (`ppl_cut`). GSM8K testte istem ve hedef eğitimdekiyle aynı biçimde
+  belirteçlenir (`" çözüm" + <|endoftext|>`, en çok 512 belirteç), öğretmen zorlamalı; entropi ve NLL yalnızca
+  cevap konumlarında (eğitimdeki CE/KL konumları) ortalanır. Toplamlar belirteç ağırlıklıdır.
+- **GSM-Symbolic (A5, B):** `apple/GSM-Symbolic`, yapılandırma `main`, bölme `test` (13 Aralık 2026'da
+  doğrulandı: 5000 soru = 100 şablon × 50 örnek; alanlar `id` = şablon, `instance`, `question`, `answer`,
+  `original_id`, ...). İstem, vLLM ayarları ve puanlama GSM8K ile aynıdır (0-shot). Soru başına kayıtlarda
+  şablon kimliği (`template_id`), `instance` ve `original_id` saklanır; veri kümesinin lisansı (CC BY-NC-ND 4.0)
+  ve kanarya dizgisi nedeniyle soru metinleri çıktılara yazılmaz. Özet ayrıca şablon ve örnek kümesi (50 küme)
+  bazında doğruluk dağılımını içerir.
+- **Birinci dönem kontrol noktası (B):** `train.py` dönem sonlarında `checkpoints/stepN/adapter` kaydeder
+  (N = 449 ve 898) ve bunları silmez; değerlendirme `--adapter <koşu>/checkpoints/step449/adapter` ile yapılır.
+- **Yeniden eğitim:** çöken ya da süre nedeniyle kesilen bir koşu aynı tohumla baştan başlatılır (prereg §7
+  ile aynı kural). Yeni koşular özgün koşuların birebir kopyası olmayabilir (donanım / sürücü farkı); fark
+  `revision_report.md` içinde raporlanır, özgün sonuçların yerine geçmez.
+- **Tekrar değerlendirme (A3, B):** `scripts/compare_eval_runs.py` iki çıktıyı `idx` üzerinden eşleştirir;
+  doğru/yanlış kararlarının ve tahminlerin uyuşma oranı, birebir aynı üretim metni oranı ve doğruluk farkı.
+- **Raporlama:** `scripts/revision_report.py` yalnızca sayıları toplar (doğruluklar, Wilson aralıkları,
+  entropiler, uyuşma oranları, yeni − özgün farklar); istatistik testi yapmaz.
+- **Koşu altyapısı:** `scripts/night_revision.sh` (bekçi → preflight → prova → kapı → etiket → ana koşu →
+  kapanış), `scripts/run_revision.sh`, `scripts/stop_pod.py`. Sonuçlar `main` yerine `results-revision` dalına
+  push edilir. Prova çıktıları (`results/revision_rehearsal/`) sonuç değildir.
