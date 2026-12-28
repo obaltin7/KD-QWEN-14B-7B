@@ -1,0 +1,308 @@
+{
+  "model_key": "teacher",
+  "repo_id": "Qwen/Qwen2.5-14B-Instruct",
+  "adapter": null,
+  "chat_template": false,
+  "dtype": "bfloat16",
+  "entropy_dtype": "float32",
+  "temperature": 1.0,
+  "vocab_cut": 151665,
+  "units": "nats",
+  "load_s": 107.5,
+  "limit_windows": null,
+  "limit_examples": null,
+  "wikitext2": {
+    "text_chars": 1294336,
+    "text_tokens": 299078,
+    "window": 2048,
+    "stride": 512,
+    "n_records": 582,
+    "n_errors": 0,
+    "n_tokens": 299077,
+    "entropy_mean": 1.4976671337824852,
+    "entropy_mean_per_record": 1.5001766486135821,
+    "nll_cut_mean": 1.6044251115964634,
+    "ppl_cut": 4.974998711405056,
+    "nll_mean": 1.604425153269036,
+    "ppl": 4.974998918726055,
+    "entropy_sum": 447917.79337026435,
+    "nll_cut_sum": 479846.6491009355,
+    "nll_sum": 479846.66156424343,
+    "final_batch_size": 4,
+    "time_s": 178.8,
+    "note": "ppl / nll_mean: full output vocabulary (method of results/general); *_cut: first vocab_cut logits",
+    "ppl_results_general": 4.974998907488254,
+    "ppl_minus_results_general": 1.1237800912056173e-08
+  },
+  "gsm8k": {
+    "split": "test",
+    "eos_token": "<|endoftext|>",
+    "max_seq_len": 512,
+    "n_truncated": 0,
+    "n_records": 1319,
+    "n_errors": 0,
+    "n_tokens": 122666,
+    "entropy_mean": 0.29471958578117974,
+    "entropy_mean_per_record": 0.2859483787243751,
+    "nll_cut_mean": 1.2821089387629037,
+    "ppl_cut": 3.6042328223765585,
+    "nll_mean": 1.2821089381083548,
+    "ppl": 3.604232820017412,
+    "entropy_sum": 36152.07270943419,
+    "nll_cut_sum": 157271.17508229034,
+    "nll_sum": 157271.17500199945,
+    "final_batch_size": 16,
+    "time_s": 35.7,
+    "note": "teacher-forced; positions predicting the answer and eos tokens (training CE/KL positions)"
+  },
+  "meta": {
+    "timestamp_utc": "2026-12-14T12:00:57+00:00",
+    "git": {
+      "commit": "261cea04834ee38a7e9005fccafd64bbfd58953f",
+      "branch": "main",
+      "dirty": true
+    },
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.8.0+cu128",
+      "transformers": "4.56.2",
+      "peft": "0.17.1",
+      "accelerate": "1.10.1",
+      "datasets": "4.1.1",
+      "vllm": "0.10.2",
+      "tokenizers": "0.22.2",
+      "huggingface-hub": "0.36.2",
+      "numpy": "2.2.6",
+      "pandas": "2.3.2",
+      "scipy": "1.16.2",
+      "pyyaml": "6.0.2"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "device_count": 1,
+      "names": [
+        "NVIDIA A100-SXM4-80GB"
+      ]
+    },
+    "config": {
+      "sha256": "e84812b31e7fb3b2bf5d82a935193fa6b377a896844ea8dadd2a6db56006e723",
+      "config": {
+        "paths": {
+          "workspace": "/workspace",
+          "repo": "/workspace/KD-QWEN-14B-7B",
+          "hf_home": "/workspace/hf_cache",
+          "venv": "/workspace/venv",
+          "splits_dir": "data/splits",
+          "results_dir": "results",
+          "checkpoints_dir": "/workspace/checkpoints"
+        },
+        "models": {
+          "teacher": "Qwen/Qwen2.5-14B-Instruct",
+          "student_base": "Qwen/Qwen2.5-7B",
+          "student_instruct": "Qwen/Qwen2.5-7B-Instruct",
+          "dtype": "bfloat16"
+        },
+        "student": "student_instruct",
+        "primary_metric": {
+          "task": "gsm8k",
+          "shots": 0,
+          "scoring": "flexible"
+        },
+        "data": {
+          "dataset": "openai/gsm8k",
+          "config": "main",
+          "train_size": 7473,
+          "test_size": 1319
+        },
+        "split": {
+          "val_size": 300,
+          "seed": 42,
+          "fewshot_k": 4,
+          "fewshot_seed": 42
+        },
+        "eval": {
+          "decoding": "greedy",
+          "max_new_tokens": 512,
+          "shots": [
+            0,
+            4
+          ],
+          "split": "test",
+          "seed": 42,
+          "stop_sequences": [
+            "\n\nQuestion:",
+            "\nQuestion:"
+          ],
+          "stop_tokens": [
+            "<|endoftext|>",
+            "<|im_end|>"
+          ],
+          "vllm": {
+            "gpu_memory_utilization": 0.85,
+            "max_model_len": 4096,
+            "enable_prefix_caching": true
+          },
+          "hf": {
+            "batch_size": 16
+          },
+          "out_dir": "results/day1/eval"
+        },
+        "decision": {
+          "min_gap_points": 5,
+          "comfortable_gap_points": 8,
+          "preference": [
+            "student_base",
+            "student_instruct"
+          ]
+        },
+        "train": {
+          "seeds": [
+            42,
+            1234
+          ],
+          "runs_dir": "/workspace/runs",
+          "results_dir": "results/train",
+          "lr": 0.0001,
+          "epochs": 2,
+          "effective_batch": 16,
+          "micro_batch": 4,
+          "max_seq_len": 512,
+          "eos_token": "<|endoftext|>",
+          "warmup_ratio": 0.03,
+          "weight_decay": 0.0,
+          "max_grad_norm": 1.0,
+          "gradient_checkpointing": true,
+          "attn_implementation": "sdpa",
+          "ckpt_every_steps": null,
+          "lora": {
+            "r": 16,
+            "alpha": 32,
+            "dropout": 0.05,
+            "target_modules": [
+              "q_proj",
+              "k_proj",
+              "v_proj",
+              "o_proj",
+              "gate_proj",
+              "up_proj",
+              "down_proj"
+            ]
+          },
+          "configs": {
+            "S1": {
+              "ce": true,
+              "kd": false,
+              "hidden": false
+            },
+            "S2": {
+              "ce": true,
+              "kd": true,
+              "hidden": false
+            },
+            "S3": {
+              "ce": true,
+              "kd": true,
+              "hidden": true
+            },
+            "S1h": {
+              "ce": true,
+              "kd": false,
+              "hidden": false,
+              "ce_weight": 0.5
+            }
+          },
+          "kd": {
+            "tau": 2.0,
+            "alpha": 0.5,
+            "kl_direction": "forward",
+            "vocab_cut": 151665
+          },
+          "hidden": {
+            "beta": 1.0,
+            "pairs": [
+              [
+                7,
+                12
+              ],
+              [
+                14,
+                24
+              ],
+              [
+                21,
+                36
+              ],
+              [
+                28,
+                48
+              ]
+            ],
+            "student_dim": 3584,
+            "teacher_dim": 5120,
+            "projection": "shared",
+            "norm": "layer_norm_no_affine"
+          }
+        },
+        "general": {
+          "out_dir": "results/general",
+          "seed": 42,
+          "batch_size": 16,
+          "max_length": 4096,
+          "datasets": {
+            "mmlu": {
+              "path": "cais/mmlu",
+              "name": "all",
+              "split": "test",
+              "n": 1000
+            },
+            "hellaswag": {
+              "path": "Rowan/hellaswag",
+              "name": null,
+              "split": "validation",
+              "n": 1000,
+              "fallback_revision": "refs/convert/parquet"
+            },
+            "arc_c": {
+              "path": "allenai/ai2_arc",
+              "name": "ARC-Challenge",
+              "split": "test",
+              "n": "all"
+            },
+            "wikitext2": {
+              "path": "Salesforce/wikitext",
+              "name": "wikitext-2-raw-v1",
+              "split": "test",
+              "n": "all"
+            }
+          },
+          "wikitext": {
+            "window": 2048,
+            "stride": 512,
+            "batch_size": 4
+          }
+        },
+        "revision": {
+          "out_dir": "results/revision",
+          "gsm_symbolic": {
+            "path": "apple/GSM-Symbolic",
+            "name": "main",
+            "split": "test"
+          },
+          "entropy": {
+            "gsm8k_batch_size": 16
+          }
+        },
+        "_config_path": "configs/base.yaml"
+      }
+    },
+    "script": "eval_entropy.py",
+    "argv": [
+      "--model",
+      "teacher",
+      "--out",
+      "results/revision/entropy/teacher"
+    ]
+  }
+}

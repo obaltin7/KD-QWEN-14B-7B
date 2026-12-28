@@ -1,0 +1,59 @@
+{"run_id": "20261214T113324Z", "phase": "A", "step": "rescore existing 0-shot outputs with flexible_v2", "status": "done", "seconds": 1, "rc": 0, "utc": "2026-12-14T11:33:25Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A1 gsm8k val 0-shot S0", "status": "done", "seconds": 166, "rc": 0, "utc": "2026-12-14T11:36:11Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A2 gsm8k test 0-shot chat template student_instruct", "status": "done", "seconds": 211, "rc": 0, "utc": "2026-12-14T11:39:42Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A2 gsm8k test 0-shot chat template teacher", "status": "done", "seconds": 324, "rc": 0, "utc": "2026-12-14T11:45:06Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A3 gsm8k test 0-shot S0 repeat 1", "status": "done", "seconds": 190, "rc": 0, "utc": "2026-12-14T11:48:16Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A3 gsm8k test 0-shot S0 repeat 2", "status": "done", "seconds": 278, "rc": 0, "utc": "2026-12-14T11:52:54Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A3 compare original vs repeat 1", "status": "done", "seconds": 1, "rc": 0, "utc": "2026-12-14T11:52:55Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A3 compare original vs repeat 2", "status": "done", "seconds": 1, "rc": 0, "utc": "2026-12-14T11:52:56Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A3 compare repeat 1 vs repeat 2", "status": "done", "seconds": 1, "rc": 0, "utc": "2026-12-14T11:52:57Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A4 entropy student_instruct", "status": "done", "seconds": 155, "rc": 0, "utc": "2026-12-14T11:55:32Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A4 entropy teacher", "status": "done", "seconds": 327, "rc": 0, "utc": "2026-12-14T12:00:59Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A5 gsm-symbolic student_instruct", "status": "done", "seconds": 281, "rc": 0, "utc": "2026-12-14T12:05:40Z"}
+{"run_id": "20261214T113324Z", "phase": "A", "step": "A5 gsm-symbolic teacher", "status": "done", "seconds": 762, "rc": 0, "utc": "2026-12-14T12:18:22Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "train S1_seed42_rev", "status": "done", "seconds": 1454, "rc": 0, "utc": "2026-12-14T12:42:47Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot S1_seed42_rev", "status": "done", "seconds": 340, "rc": 0, "utc": "2026-12-14T12:48:27Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 4-shot S1_seed42_rev", "status": "done", "seconds": 375, "rc": 0, "utc": "2026-12-14T12:54:42Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot epoch-1 checkpoint (step 449) S1_seed42_rev", "status": "done", "seconds": 297, "rc": 0, "utc": "2026-12-14T12:59:39Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "entropy S1_seed42_rev", "status": "done", "seconds": 268, "rc": 0, "utc": "2026-12-14T13:04:07Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm-symbolic S1_seed42_rev", "status": "done", "seconds": 386, "rc": 0, "utc": "2026-12-14T13:10:33Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "general benchmarks S1_seed42_rev", "status": "done", "seconds": 328, "rc": 0, "utc": "2026-12-14T13:16:01Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "train S2_seed42_rev", "status": "done", "seconds": 2032, "rc": 0, "utc": "2026-12-14T13:49:53Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot S2_seed42_rev", "status": "done", "seconds": 356, "rc": 0, "utc": "2026-12-14T13:55:49Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 4-shot S2_seed42_rev", "status": "done", "seconds": 320, "rc": 0, "utc": "2026-12-14T14:01:10Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot epoch-1 checkpoint (step 449) S2_seed42_rev", "status": "done", "seconds": 308, "rc": 0, "utc": "2026-12-14T14:06:18Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "entropy S2_seed42_rev", "status": "done", "seconds": 266, "rc": 0, "utc": "2026-12-14T14:10:44Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm-symbolic S2_seed42_rev", "status": "done", "seconds": 398, "rc": 0, "utc": "2026-12-14T14:17:22Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "general benchmarks S2_seed42_rev", "status": "done", "seconds": 392, "rc": 0, "utc": "2026-12-14T14:23:54Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot repeat S2_seed42_rev", "status": "done", "seconds": 346, "rc": 0, "utc": "2026-12-14T14:29:40Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "compare S2_seed42_rev run vs repeat", "status": "done", "seconds": 1, "rc": 0, "utc": "2026-12-14T14:29:41Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "train S1_seed1234_rev", "status": "done", "seconds": 1411, "rc": 0, "utc": "2026-12-14T14:53:12Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot S1_seed1234_rev", "status": "done", "seconds": 550, "rc": 0, "utc": "2026-12-14T15:02:23Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 4-shot S1_seed1234_rev", "status": "done", "seconds": 336, "rc": 0, "utc": "2026-12-14T15:07:59Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot epoch-1 checkpoint (step 449) S1_seed1234_rev", "status": "done", "seconds": 347, "rc": 0, "utc": "2026-12-14T15:13:47Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "entropy S1_seed1234_rev", "status": "done", "seconds": 350, "rc": 0, "utc": "2026-12-14T15:19:37Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm-symbolic S1_seed1234_rev", "status": "done", "seconds": 438, "rc": 0, "utc": "2026-12-14T15:26:55Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "general benchmarks S1_seed1234_rev", "status": "done", "seconds": 444, "rc": 0, "utc": "2026-12-14T15:34:19Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "train S2_seed1234_rev", "status": "done", "seconds": 2191, "rc": 0, "utc": "2026-12-14T16:10:50Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot S2_seed1234_rev", "status": "done", "seconds": 355, "rc": 0, "utc": "2026-12-14T16:16:46Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 4-shot S2_seed1234_rev", "status": "done", "seconds": 342, "rc": 0, "utc": "2026-12-14T16:22:28Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm8k test 0-shot epoch-1 checkpoint (step 449) S2_seed1234_rev", "status": "done", "seconds": 393, "rc": 0, "utc": "2026-12-14T16:29:01Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "entropy S2_seed1234_rev", "status": "done", "seconds": 303, "rc": 0, "utc": "2026-12-14T16:34:04Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "gsm-symbolic S2_seed1234_rev", "status": "done", "seconds": 413, "rc": 0, "utc": "2026-12-14T16:40:57Z"}
+{"run_id": "20261214T113324Z", "phase": "B", "step": "general benchmarks S2_seed1234_rev", "status": "done", "seconds": 361, "rc": 0, "utc": "2026-12-14T16:46:58Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "train S1h_seed42_rev", "status": "done", "seconds": 1542, "rc": 0, "utc": "2026-12-14T17:12:53Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 0-shot S1h_seed42_rev", "status": "done", "seconds": 336, "rc": 0, "utc": "2026-12-14T17:18:29Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 4-shot S1h_seed42_rev", "status": "done", "seconds": 338, "rc": 0, "utc": "2026-12-14T17:24:07Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "general benchmarks S1h_seed42_rev", "status": "done", "seconds": 326, "rc": 0, "utc": "2026-12-14T17:29:33Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "train S1_seed42_lr5e-5_rev", "status": "done", "seconds": 1472, "rc": 0, "utc": "2026-12-14T17:54:05Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 0-shot S1_seed42_lr5e-5_rev", "status": "done", "seconds": 336, "rc": 0, "utc": "2026-12-14T17:59:41Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 4-shot S1_seed42_lr5e-5_rev", "status": "done", "seconds": 463, "rc": 0, "utc": "2026-12-14T18:07:24Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "general benchmarks S1_seed42_lr5e-5_rev", "status": "done", "seconds": 425, "rc": 0, "utc": "2026-12-14T18:14:29Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "train S1h_seed1234_rev", "status": "done", "seconds": 1525, "rc": 0, "utc": "2026-12-14T18:39:54Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 0-shot S1h_seed1234_rev", "status": "done", "seconds": 310, "rc": 0, "utc": "2026-12-14T18:45:04Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 4-shot S1h_seed1234_rev", "status": "done", "seconds": 316, "rc": 0, "utc": "2026-12-14T18:50:20Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "general benchmarks S1h_seed1234_rev", "status": "done", "seconds": 336, "rc": 0, "utc": "2026-12-14T18:55:56Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "train S1_seed1234_lr5e-5_rev", "status": "done", "seconds": 1497, "rc": 0, "utc": "2026-12-14T19:20:53Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 0-shot S1_seed1234_lr5e-5_rev", "status": "done", "seconds": 337, "rc": 0, "utc": "2026-12-14T19:26:30Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "gsm8k test 4-shot S1_seed1234_lr5e-5_rev", "status": "done", "seconds": 366, "rc": 0, "utc": "2026-12-14T19:32:36Z"}
+{"run_id": "20261214T113324Z", "phase": "C", "step": "general benchmarks S1_seed1234_lr5e-5_rev", "status": "done", "seconds": 347, "rc": 0, "utc": "2026-12-14T19:38:23Z"}

@@ -1,0 +1,324 @@
+{
+  "model_key": "student_instruct",
+  "repo_id": "Qwen/Qwen2.5-7B-Instruct",
+  "engine": "vllm",
+  "shots": 0,
+  "split": "test",
+  "limit": null,
+  "adapter": "/workspace/runs/S1_seed1234_rev/checkpoints/step449/adapter",
+  "load_s": 190.7,
+  "gen_s": 108.9,
+  "tokens_per_s": 1194.0,
+  "decoding": {
+    "greedy": true,
+    "max_new_tokens": 512,
+    "stop_sequences": [
+      "\n\nQuestion:",
+      "\nQuestion:"
+    ],
+    "stop_token_ids": [
+      151643,
+      151645
+    ],
+    "repetition_penalty": 1.0,
+    "chat_template": false
+  },
+  "example_prompt": "Question: Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?\nAnswer:",
+  "records": "gsm8k_test_0shot_epoch1.jsonl",
+  "raw_records": "gsm8k_test_0shot_epoch1.raw.jsonl",
+  "meta": {
+    "timestamp_utc": "2026-12-14T15:13:44+00:00",
+    "git": {
+      "commit": "3b1c7ac986c532c797e3eabcf7e6786f70738121",
+      "branch": "main",
+      "dirty": true
+    },
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.8.0+cu128",
+      "transformers": "4.56.2",
+      "peft": "0.17.1",
+      "accelerate": "1.10.1",
+      "datasets": "4.1.1",
+      "vllm": "0.10.2",
+      "tokenizers": "0.22.2",
+      "huggingface-hub": "0.36.2",
+      "numpy": "2.2.6",
+      "pandas": "2.3.2",
+      "scipy": "1.16.2",
+      "pyyaml": "6.0.2"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "cuda_version": "12.8",
+      "device_count": 1,
+      "names": [
+        "NVIDIA A100-SXM4-80GB"
+      ]
+    },
+    "config": {
+      "sha256": "e84812b31e7fb3b2bf5d82a935193fa6b377a896844ea8dadd2a6db56006e723",
+      "config": {
+        "paths": {
+          "workspace": "/workspace",
+          "repo": "/workspace/KD-QWEN-14B-7B",
+          "hf_home": "/workspace/hf_cache",
+          "venv": "/workspace/venv",
+          "splits_dir": "data/splits",
+          "results_dir": "results",
+          "checkpoints_dir": "/workspace/checkpoints"
+        },
+        "models": {
+          "teacher": "Qwen/Qwen2.5-14B-Instruct",
+          "student_base": "Qwen/Qwen2.5-7B",
+          "student_instruct": "Qwen/Qwen2.5-7B-Instruct",
+          "dtype": "bfloat16"
+        },
+        "student": "student_instruct",
+        "primary_metric": {
+          "task": "gsm8k",
+          "shots": 0,
+          "scoring": "flexible"
+        },
+        "data": {
+          "dataset": "openai/gsm8k",
+          "config": "main",
+          "train_size": 7473,
+          "test_size": 1319
+        },
+        "split": {
+          "val_size": 300,
+          "seed": 42,
+          "fewshot_k": 4,
+          "fewshot_seed": 42
+        },
+        "eval": {
+          "decoding": "greedy",
+          "max_new_tokens": 512,
+          "shots": [
+            0,
+            4
+          ],
+          "split": "test",
+          "seed": 42,
+          "stop_sequences": [
+            "\n\nQuestion:",
+            "\nQuestion:"
+          ],
+          "stop_tokens": [
+            "<|endoftext|>",
+            "<|im_end|>"
+          ],
+          "vllm": {
+            "gpu_memory_utilization": 0.85,
+            "max_model_len": 4096,
+            "enable_prefix_caching": true
+          },
+          "hf": {
+            "batch_size": 16
+          },
+          "out_dir": "results/day1/eval"
+        },
+        "decision": {
+          "min_gap_points": 5,
+          "comfortable_gap_points": 8,
+          "preference": [
+            "student_base",
+            "student_instruct"
+          ]
+        },
+        "train": {
+          "seeds": [
+            42,
+            1234
+          ],
+          "runs_dir": "/workspace/runs",
+          "results_dir": "results/train",
+          "lr": 0.0001,
+          "epochs": 2,
+          "effective_batch": 16,
+          "micro_batch": 4,
+          "max_seq_len": 512,
+          "eos_token": "<|endoftext|>",
+          "warmup_ratio": 0.03,
+          "weight_decay": 0.0,
+          "max_grad_norm": 1.0,
+          "gradient_checkpointing": true,
+          "attn_implementation": "sdpa",
+          "ckpt_every_steps": null,
+          "lora": {
+            "r": 16,
+            "alpha": 32,
+            "dropout": 0.05,
+            "target_modules": [
+              "q_proj",
+              "k_proj",
+              "v_proj",
+              "o_proj",
+              "gate_proj",
+              "up_proj",
+              "down_proj"
+            ]
+          },
+          "configs": {
+            "S1": {
+              "ce": true,
+              "kd": false,
+              "hidden": false
+            },
+            "S2": {
+              "ce": true,
+              "kd": true,
+              "hidden": false
+            },
+            "S3": {
+              "ce": true,
+              "kd": true,
+              "hidden": true
+            },
+            "S1h": {
+              "ce": true,
+              "kd": false,
+              "hidden": false,
+              "ce_weight": 0.5
+            }
+          },
+          "kd": {
+            "tau": 2.0,
+            "alpha": 0.5,
+            "kl_direction": "forward",
+            "vocab_cut": 151665
+          },
+          "hidden": {
+            "beta": 1.0,
+            "pairs": [
+              [
+                7,
+                12
+              ],
+              [
+                14,
+                24
+              ],
+              [
+                21,
+                36
+              ],
+              [
+                28,
+                48
+              ]
+            ],
+            "student_dim": 3584,
+            "teacher_dim": 5120,
+            "projection": "shared",
+            "norm": "layer_norm_no_affine"
+          }
+        },
+        "general": {
+          "out_dir": "results/general",
+          "seed": 42,
+          "batch_size": 16,
+          "max_length": 4096,
+          "datasets": {
+            "mmlu": {
+              "path": "cais/mmlu",
+              "name": "all",
+              "split": "test",
+              "n": 1000
+            },
+            "hellaswag": {
+              "path": "Rowan/hellaswag",
+              "name": null,
+              "split": "validation",
+              "n": 1000,
+              "fallback_revision": "refs/convert/parquet"
+            },
+            "arc_c": {
+              "path": "allenai/ai2_arc",
+              "name": "ARC-Challenge",
+              "split": "test",
+              "n": "all"
+            },
+            "wikitext2": {
+              "path": "Salesforce/wikitext",
+              "name": "wikitext-2-raw-v1",
+              "split": "test",
+              "n": "all"
+            }
+          },
+          "wikitext": {
+            "window": 2048,
+            "stride": 512,
+            "batch_size": 4
+          }
+        },
+        "revision": {
+          "out_dir": "results/revision",
+          "gsm_symbolic": {
+            "path": "apple/GSM-Symbolic",
+            "name": "main",
+            "split": "test"
+          },
+          "entropy": {
+            "gsm8k_batch_size": 16
+          }
+        },
+        "_config_path": "configs/base.yaml"
+      }
+    },
+    "script": "eval_gsm8k.py",
+    "argv": [
+      "--engine",
+      "vllm",
+      "--flex-v2",
+      "--out",
+      "results/revision/train/S1_seed1234_rev/gsm8k_test_0shot_epoch1",
+      "--model",
+      "student_instruct",
+      "--split",
+      "test",
+      "--shots",
+      "0",
+      "--adapter",
+      "/workspace/runs/S1_seed1234_rev/checkpoints/step449/adapter"
+    ],
+    "cuda_visible_devices": null
+  },
+  "n": 1319,
+  "scoring_version": "v2",
+  "n_correct_strict": 1016,
+  "accuracy_strict": 0.7702805155420773,
+  "ci95_strict": [
+    0.7468138239542246,
+    0.7921774476097705
+  ],
+  "n_correct_flexible": 1021,
+  "accuracy_flexible": 0.7740712661106899,
+  "ci95_flexible": [
+    0.7507256621853158,
+    0.7958250942533496
+  ],
+  "n_correct": 1021,
+  "accuracy": 0.7740712661106899,
+  "ci95": [
+    0.7507256621853158,
+    0.7958250942533496
+  ],
+  "format_error_rate": 0.004548900682335102,
+  "no_answer_rate": 0.0,
+  "marker_truncated_rate": 0.0,
+  "n_score_errors": 0,
+  "truncated_rate": 0.0,
+  "mean_gen_tokens": 98.54131918119788,
+  "n_correct_flexible_v2": 1021,
+  "accuracy_flexible_v2": 0.7740712661106899,
+  "ci95_flexible_v2": [
+    0.7507256621853158,
+    0.7958250942533496
+  ],
+  "no_answer_rate_flexible_v2": 0.0,
+  "n_flexible_v2_differs": 0,
+  "scored_utc": "2026-12-14T15:13:45+00:00"
+}

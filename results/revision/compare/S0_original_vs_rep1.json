@@ -1,0 +1,27 @@
+{
+  "a": "results/day1/eval/student_instruct_0shot_vllm.jsonl",
+  "b": "results/revision/eval/student_instruct_0shot_rep1.jsonl",
+  "n_a": 1319,
+  "n_b": 1319,
+  "n_paired": 1319,
+  "strict": {
+    "accuracy_a": 0.0,
+    "accuracy_b": 0.0,
+    "accuracy_diff_points": 0.0,
+    "correct_agreement": 1.0,
+    "pred_agreement": 0.9992418498862775,
+    "only_a_correct": 0,
+    "only_b_correct": 0
+  },
+  "flexible": {
+    "accuracy_a": 0.7687642153146323,
+    "accuracy_b": 0.7725549658832449,
+    "accuracy_diff_points": -0.37907505686125853,
+    "correct_agreement": 0.9249431387414708,
+    "pred_agreement": 0.8756633813495072,
+    "only_a_correct": 47,
+    "only_b_correct": 52
+  },
+  "text_exact_match": 0.5018953752843063,
+  "n_text_differs": 657
+}

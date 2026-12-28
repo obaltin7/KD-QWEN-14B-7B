@@ -1,0 +1,36 @@
+{
+  "a": "results/revision/train/S2_seed42_rev/gsm8k_test_0shot.jsonl",
+  "b": "results/revision/train/S2_seed42_rev/gsm8k_test_0shot_rep1.jsonl",
+  "n_a": 1319,
+  "n_b": 1319,
+  "n_paired": 1319,
+  "strict": {
+    "accuracy_a": 0.33510235026535257,
+    "accuracy_b": 0.33586050037907506,
+    "accuracy_diff_points": -0.0758150113722517,
+    "correct_agreement": 0.9279757391963609,
+    "pred_agreement": 0.9029567854435178,
+    "only_a_correct": 47,
+    "only_b_correct": 48
+  },
+  "flexible": {
+    "accuracy_a": 0.8301743745261562,
+    "accuracy_b": 0.8294162244124337,
+    "accuracy_diff_points": 0.0758150113722517,
+    "correct_agreement": 0.9734647460197119,
+    "pred_agreement": 0.9567854435178166,
+    "only_a_correct": 18,
+    "only_b_correct": 17
+  },
+  "flexible_v2": {
+    "accuracy_a": 0.8301743745261562,
+    "accuracy_b": 0.8301743745261562,
+    "accuracy_diff_points": 0.0,
+    "correct_agreement": 0.9727065959059894,
+    "pred_agreement": 0.956027293404094,
+    "only_a_correct": 18,
+    "only_b_correct": 18
+  },
+  "text_exact_match": 0.6702047005307051,
+  "n_text_differs": 435
+}
