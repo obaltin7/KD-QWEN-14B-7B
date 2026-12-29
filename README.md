@@ -225,6 +225,12 @@ Content derived from ARC-Challenge and WikiText-2 is redistributed under the res
 model weights or trained adapters are included in this repository. For GSM-Symbolic, only model generations,
 reference answers and item identifiers are stored; the question texts are not redistributed.
 
+## Citation
+
+If you use this repository, please cite:
+
+Ş. Sağıroğlu, O. B. Altın, "Learning and Forgetting in Knowledge Distillation: A Preregistered Equal-Budget Comparison on Qwen2.5 and GSM8K", *Bilişim Teknolojileri Dergisi*, 19 (100. Yıl Özel Sayısı), 119–133, 2026. https://doi.org/10.17671/gazibtd.2092492
+
 ## Note on the history
 
 Comments, messages and status labels were translated into English after the experiments. Turkish duplicates of the tables and figures and the unattended-run wrapper were removed; the experiment commands are unchanged. The scripts as fixed before the exploratory runs are preserved in their original form under the tag `rev-v1.0`.
